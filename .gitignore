@@ -1,0 +1,20 @@
+# Operational state — per-machine, not for sharing
+state.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+*.swp
+
+# Anything accidentally placed under the scripts dir during dev
+*.log
+tmp/
+scratch/

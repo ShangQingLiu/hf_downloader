@@ -1,0 +1,272 @@
+# Registry of datasets to download.
+#
+# Fields:
+#   kind:           hf_dataset | hf_model | hf_collection | custom | none
+#   repo:           HuggingFace repo id (kind=hf_*)
+#   gated:          true if you must accept terms on HF before download
+#   approx_gb:      rough size estimate in GB (null = unknown)
+#   sample_patterns: list of glob patterns passed to snapshot_download(allow_patterns=...)
+#                   for the "sample" subcommand. Keep tiny: meta + 1-2 shards.
+#   custom_cmd:     shell command to run for kind=custom (cwd is the target dir)
+#   notes:          free text
+#
+# Negligible-size text benchmarks have approx_gb: 0.01 so they get downloaded in full
+# even when invoked via `sample`.
+
+datasets:
+
+  # ---------- HuggingFace datasets that we can hit directly ----------
+
+  BiPlay:
+    kind: hf_dataset
+    repo: oier-mees/BiPlay
+    approx_gb: null            # ~9.7h bimanual, unknown bytes
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+    notes: "Bimanual play data, LeRobot format expected."
+
+  Cosmos-Reason1-RL:
+    kind: hf_dataset
+    repo: nvidia/Cosmos-Reason1-RL-Dataset
+    approx_gb: 2.6
+    sample_patterns: ["*.json", "*.md", "*.parquet"]   # small enough — also acceptable as full
+    full_is_sample: true       # tiny, treat sample == full
+    notes: "Preference data."
+
+  Cosmos-Reason1-SFT:
+    kind: hf_dataset
+    repo: nvidia/Cosmos-Reason1-SFT-Dataset
+    approx_gb: 300.6
+    sample_patterns: ["*.json", "*.md", "README*", "**/*-00000-*"]
+    notes: "SFT data, large."
+
+  Llama-Nemotron-VLM-V1:
+    kind: hf_dataset
+    repo: nvidia/Llama-Nemotron-VLM-Dataset-V1
+    approx_gb: null
+    sample_patterns: ["*.json", "*.md", "README*", "**/*part-00000*"]
+    notes: "Verify repo id at sample time."
+
+  PIQA:
+    kind: hf_dataset
+    repo: ybisk/piqa
+    approx_gb: 0.01
+    sample_patterns: ["*"]
+    full_is_sample: true
+    notes: "Text-only benchmark."
+
+  PhysBench:
+    kind: hf_dataset
+    repo: USC-GVL/PhysBench
+    approx_gb: 0.05
+    sample_patterns: ["*.json", "*.md", "**/*.parquet"]
+    notes: "Text benchmark."
+
+  RoboVQA:
+    kind: hf_dataset
+    repo: jxu124/RoboVQA
+    approx_gb: 0.001
+    sample_patterns: ["*"]
+    full_is_sample: true
+    notes: "Only small eval subset is public on HF."
+
+  SURPRISE3D:
+    kind: hf_dataset
+    repo: Liyiming0001/Surprise3D
+    approx_gb: 0.06
+    sample_patterns: ["*"]
+    full_is_sample: true
+    notes: "Verify repo id at sample time."
+
+  EWMBench:
+    kind: hf_dataset
+    repo: AIGCResearch/EWMBench
+    approx_gb: null
+    sample_patterns: ["*.json", "*.md", "README*"]
+    notes: "Verify repo id; README points to HF."
+
+  ACT-Bench:
+    kind: hf_dataset
+    repo: turing-motors/ACT-Bench
+    approx_gb: null
+    sample_patterns: ["*.json", "*.md", "README*"]
+    notes: "Verify repo id from ACT-Bench README."
+
+  Terra:
+    kind: hf_dataset
+    repo: turing-motors/Terra
+    approx_gb: null
+    sample_patterns: ["*.json", "*.md", "README*"]
+    notes: "Listed via ACT-Bench README; verify id."
+
+  OpenDV-YouTube-language:
+    kind: hf_dataset
+    repo: OpenDriveLab/OpenDV-YouTube-Language
+    approx_gb: null
+    sample_patterns: ["*.json", "*.md", "README*", "**/*.parquet"]
+    notes: "Language annotations subset of OpenDV."
+
+  rdt-ft-data:
+    kind: hf_dataset
+    repo: robotics-diffusion-transformer/rdt-ft-data
+    approx_gb: 21000
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+    notes: "21 TB; verify repo id; almost certainly larger than free disk."
+
+  # ---------- Gated HF datasets (require login + accepting terms) ----------
+
+  AgiBot-World-Alpha:
+    kind: hf_dataset
+    repo: agibot-world/AgiBotWorld-Alpha
+    gated: true
+    approx_gb: 8500
+    sample_patterns: ["meta/**", "*.md", "data/chunk-000/episode_00000*"]
+    notes: "~8.5 TB total."
+
+  AgiBot-World-Beta:
+    kind: hf_dataset
+    repo: agibot-world/AgiBotWorld-Beta
+    gated: true
+    approx_gb: 5000
+    sample_patterns: ["meta/**", "*.md", "data/chunk-000/episode_00000*"]
+    notes: ">1 TB; 1M+ trajectories. Verify exact repo id."
+
+  # ---------- Unitree (small-ish LeRobot datasets) ----------
+
+  unitree-G1_MountCameraRedGripper:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_MountCameraRedGripper_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-Z1_DualArm_StackBox_V2:
+    kind: hf_dataset
+    repo: unitreerobotics/Z1_DualArm_StackBox_Dataset_V2
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-Z1_DualArm_CleanupPencils:
+    kind: hf_dataset
+    repo: unitreerobotics/Z1_DualArm_CleanupPencils_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-Z1_DualArmStackBox:
+    kind: hf_dataset
+    repo: unitreerobotics/Z1_DualArmStackBox_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-Z1_StackBox:
+    kind: hf_dataset
+    repo: unitreerobotics/Z1_StackBox_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_PickCharger:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_PickCharger_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_GraspRubiksCube:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_GraspRubiksCube_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_GraspOreo:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_GraspOreo_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_ToastedBread:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_ToastedBread_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_ObjectPlacement:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_ObjectPlacement_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_Pouring:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_Pouring_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  unitree-G1_BlockStacking:
+    kind: hf_dataset
+    repo: unitreerobotics/G1_BlockStacking_Dataset
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  # ---------- Other HF entries to confirm ----------
+
+  Flova-gripper_tracking_test:
+    kind: hf_dataset
+    repo: Flova/gripper_tracking_test
+    approx_gb: null
+    sample_patterns: ["meta/**", "data/chunk-000/episode_00000*"]
+
+  robotcup-bit-bot:
+    kind: hf_dataset
+    repo: bit-bot/robotcup            # PLACEHOLDER — verify
+    approx_gb: null
+    sample_patterns: ["meta/**", "*.md", "README*"]
+    notes: "Repo id needs verification."
+
+  bit-bot-NAO:
+    kind: hf_dataset
+    repo: bit-bot/NAO                  # PLACEHOLDER — verify
+    approx_gb: 2700
+    sample_patterns: ["meta/**", "*.md", "README*"]
+    notes: "2.7 TB; verify repo id."
+
+  # ---------- Custom-script downloads ----------
+
+  HoloAssist:
+    kind: custom
+    approx_gb: 986
+    custom_cmd: "bash get_holoassist_all.sh"   # provide this script under scripts/custom/
+    sample_cmd: "bash get_holoassist_sample.sh"
+    notes: "Official site offsite; we ship our own driver in scripts/custom/."
+
+  LIBERO:
+    kind: custom
+    approx_gb: 34.9
+    # benchmark_scripts/download_libero_datasets.py supports --datasets to limit
+    custom_cmd: "python3 -m benchmark_scripts.download_libero_datasets --datasets all"
+    sample_cmd: "python3 -m benchmark_scripts.download_libero_datasets --datasets libero_spatial"
+    notes: "Run inside a clone of Lifelong-Robot-Learning/LIBERO repo."
+
+  MolmoAct-mixture:
+    kind: collection
+    approx_gb: null
+    notes: "Multiple repos under allenai/MolmoAct; see GitHub for scripts. Treat as manual."
+
+  PixMo:
+    kind: collection
+    approx_gb: null
+    notes: "Collection of repos; manual selection needed."
+
+  # ---------- Datasets not on HF / no clear download ----------
+
+  AHA-FailGen:        { kind: none, approx_gb: null, notes: "Sim-generated; no HF mirror." }
+  Argoverse2-Sensor:  { kind: none, approx_gb: null, notes: "No HF mirror; see Argoverse site." }
+  BridgeData-V2:      { kind: none, approx_gb: 441, notes: "Official zips offsite (rail.eecs.berkeley.edu)." }
+  DROID-RLDS:         { kind: none, approx_gb: 1700, notes: "Official RLDS at droid-dataset.github.io." }
+  DROID-raw:          { kind: none, approx_gb: 8700, notes: "Raw video offsite." }
+  LHManip:            { kind: none, approx_gb: null, notes: "HF cards exist; size unknown." }
+  ManipBench:         { kind: none, approx_gb: 0.01, notes: "Text MCQ benchmark." }
+  OXE-Bridge:         { kind: none, approx_gb: 8900, notes: "Subsets exist on HF — pick one and add here." }
+  OpenDV-YouTube-raw: { kind: none, approx_gb: 3000, notes: "Mostly off-HF; 3 TB raw / 24 TB processed." }
+  PhysObjects:        { kind: none, approx_gb: null, notes: "Not on HF." }
+  RoboCasa:           { kind: none, approx_gb: null, notes: "Simulation framework, not a dataset." }
+  RoboFail-REFLECT:   { kind: none, approx_gb: null, notes: "No public release." }
+  Sekai:              { kind: none, approx_gb: null, notes: "HF status unknown." }
+  TartanGround:       { kind: none, approx_gb: 16000, notes: "16 TB; offsite distribution." }
+  DrivingDojo:        { kind: none, approx_gb: null, notes: "Repo empty; no HF dataset." }
