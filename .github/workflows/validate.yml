@@ -1,0 +1,66 @@
+name: validate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, dev]
+
+# Cancel in-progress runs for the same PR/branch when a new commit lands.
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  schema:
+    name: registry schema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet pyyaml
+      - name: validate datasets.yaml schema
+        run: python3 ci/validate_registry.py
+
+  driver-loads:
+    name: download.py imports & list
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet -r requirements.txt
+      - name: smoke-test driver
+        # PAVLA_ROOT points at a runner-local tmp dir so the script can
+        # mkdir / write state without touching the NAS.
+        env:
+          PAVLA_ROOT: ${{ runner.temp }}/pavla
+        run: |
+          python3 download.py --help
+          python3 download.py list > /tmp/list.txt
+          wc -l /tmp/list.txt
+          head -5 /tmp/list.txt
+
+  hf-reachability:
+    name: HF repo reachability (changed entries)
+    runs-on: ubuntu-latest
+    # Only run on PRs — on push to main/dev we already validated via PR.
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # fetch enough history to diff against the PR base
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --quiet pyyaml
+      - name: HEAD HuggingFace API for changed entries
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}     # optional — needed for gated
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          python3 ci/validate_registry.py --check-hf --diff "$BASE_SHA"
